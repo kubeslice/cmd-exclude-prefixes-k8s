@@ -1,8 +1,10 @@
-FROM golang:1.26.12 as go
+FROM --platform=$BUILDPLATFORM golang:1.26.12 as go
+ARG TARGETOS=linux
+ARG TARGETARCH
+ENV GOOS=${TARGETOS} GOARCH=${TARGETARCH}
 ENV GO111MODULE=on
 ENV CGO_ENABLED=0
-ENV GOBIN=/bin
-RUN go install github.com/go-delve/delve/cmd/dlv@v1.28.0
+RUN go install github.com/go-delve/delve/cmd/dlv@v1.28.0 && cp "$(find "$(go env GOPATH)/bin" -name dlv -type f)" /bin/
 
 FROM go as build
 WORKDIR /build
